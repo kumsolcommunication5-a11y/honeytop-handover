@@ -5,7 +5,7 @@
   - 4 = 업체 번호 (src/clinics.js 의 f 값 앞 숫자, NAS 폴더 번호와 같음)
   - 폴더 구조가 그대로 사이트의 묶음 이름이 된다 (예: 교통사고/분할이미지 → '교통사고 › 분할이미지')
   - 맨 위에 둔 파일은 이름에 '썸네일'이 있으면 썸네일, '긴이미지'가 있으면 긴이미지로 묶인다
-결과: dl/NN-k.zip (23MB 이하로 나눈 원본 묶음) 와 src/imgdata.js 가 바뀐다.
+결과: dl/NN-k.zip (9MB 이하로 나눈 원본 묶음) 와 src/imgdata.js 가 바뀐다.
 다음에 python src/build_site.py 로 index.html 을 다시 만들고, 바뀐 파일을 깃허브에 올린다.
 필요: pip install pillow
 """
@@ -13,7 +13,7 @@ import sys, os, re, io, json, glob, struct, base64, zipfile
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 S = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(S); DL = os.path.join(ROOT, 'dl')
-LIM = 23 * 1024 * 1024
+LIM = 9 * 1024 * 1024
 EXT = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
 
 def clinic_name(k):
