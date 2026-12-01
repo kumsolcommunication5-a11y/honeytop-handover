@@ -3,6 +3,7 @@
 마케팅 5팀 **하니탑** 담당 업체 19곳(병원·한의원)의 블로그·카페 업무 인수인계 사이트입니다.
 이 저장소만 있으면 어느 컴퓨터에서든 사이트를 고치고 다시 올릴 수 있습니다.
 
+- **업무 내용만 글로 보기:** [인수인계서.md](인수인계서.md) (사진 없이 GitHub에서 바로 읽는 버전)
 - **사이트 주소:** https://kumsolcommunication5-a11y.github.io/honeytop-handover/
 - **만든 사람:** 권세훈 (마케팅 5팀) · 2026년 11~12월
 
@@ -24,10 +25,11 @@
 ```
 honeytop-handover/
 ├─ index.html          ← 실제 사이트 (자동 생성 파일, 직접 고치지 말 것)
-├─ README.md           ← 이 설명서
+├─ README.md           ← 이 설명서 (사이트 고치는 법)
+├─ 인수인계서.md        ← 업무 내용 전체를 글로 정리한 버전 (자동 생성)
 ├─ dl/                 ← 업체별 원본 이미지 묶음 (사이트의 '받기' 버튼이 여기서 꺼내 감)
 │   ├─ 01-1.zip        ← 01번 업체(숨쉬는한의원) 1번째 묶음
-│   ├─ 05-1.zip … 05-4.zip  ← 큰 업체는 23MB씩 나눠 둠
+│   ├─ 05-1.zip … 05-9.zip  ← 큰 업체는 9MB씩 나눠 둠
 │   └─ …
 └─ src/                ← 사이트 원본 (고칠 때는 여기를 고친다)
     ├─ head.html       ← 디자인(CSS)
@@ -37,6 +39,7 @@ honeytop-handover/
     ├─ imgdata.js      ← 업체별 이미지 목록 (자동 생성, 직접 고치지 말 것)
     ├─ images/         ← '일하는 방법'에 들어가는 화면 캡처 PNG
     ├─ build_site.py   ← src → index.html 만들기
+    ├─ build_md.py     ← src → 인수인계서.md 만들기 (글 틀은 handover_template.md)
     └─ build_images.py ← 업체 이미지 넣기/바꾸기 → dl/ 와 imgdata.js 갱신
 ```
 
@@ -65,7 +68,9 @@ honeytop-handover/
 ```
 python src/build_site.py
 ```
-→ 맨 위 `index.html`이 새로 만들어집니다. 이 파일을 깃허브에 올리면 끝.
+→ 맨 위 `index.html`이 새로 만들어집니다.
+업체 정보를 고쳤다면 `python src/build_md.py`도 실행해 `인수인계서.md`를 같이 갱신하세요.
+바뀐 파일을 깃허브에 올리면 끝.
 
 ### `clinics.js` 한 줄 읽는 법
 ```js
@@ -115,7 +120,7 @@ python src/build_site.py
 3. 1~5분 뒤 사이트 새로고침 (**Actions** 탭의 초록 체크 = 반영 완료)
 
 - 폴더 안에 올릴 때는 저장소에서 그 폴더(`dl`, `src`)를 먼저 연 뒤 Upload files.
-- 웹 업로드 제한: **파일 하나 25MB, 한 번에 100개.** 그래서 `dl/` 묶음을 23MB 이하로 나눠 둠.
+- 웹 업로드 제한: **파일 하나 25MB, 한 번에 100개.** 그래서 `dl/` 묶음을 9MB 이하로 나눠 둠 (사진 한 장이 9MB보다 크면 그 한 장만 든 묶음이 됨). 웹 업로드가 실패하면 한 번에 2~3개씩 올리거나 GitHub Desktop을 쓰세요.
 - 깃허브 Pages 사이트 전체 한도 1GB (현재 약 0.6GB).
 - 설정: Settings → Pages → Branch `main` / `(root)`.
 
