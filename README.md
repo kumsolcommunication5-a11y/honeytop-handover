@@ -25,6 +25,8 @@
 ```
 honeytop-handover/
 ├─ index.html          ← 실제 사이트 (자동 생성 파일, 직접 고치지 말 것)
+├─ img/                ← '일하는 방법' 캡처 이미지 (자동 복사)
+├─ data/               ← 업체별 이미지 목록·미리보기 img-1.js, img-2.js … (자동 생성)
 ├─ README.md           ← 이 설명서 (사이트 고치는 법)
 ├─ 인수인계서.md        ← 업무 내용 전체를 글로 정리한 버전 (자동 생성)
 ├─ dl/                 ← 업체별 원본 이미지 묶음 (사이트의 '받기' 버튼이 여기서 꺼내 감)
@@ -36,11 +38,10 @@ honeytop-handover/
     ├─ body.html       ← 화면 글·구성 (탭 1·2·4의 문장, 단계 설명)
     ├─ app.js          ← 동작 (업체 화면, 보고 메시지 만들기, 계정 목록, 이미지 받기)
     ├─ clinics.js      ← 업체 19곳 데이터 (계약일·건수·광고비·키워드·폴더)
-    ├─ imgdata.js      ← 업체별 이미지 목록 (자동 생성, 직접 고치지 말 것)
     ├─ images/         ← '일하는 방법'에 들어가는 화면 캡처 PNG
     ├─ build_site.py   ← src → index.html 만들기
     ├─ build_md.py     ← src → 인수인계서.md 만들기 (글 틀은 handover_template.md)
-    └─ build_images.py ← 업체 이미지 넣기/바꾸기 → dl/ 와 imgdata.js 갱신
+    └─ build_images.py ← 업체 이미지 넣기/바꾸기 → dl/ 와 data/ 갱신
 ```
 
 `dl/`의 파일 번호는 **NAS 폴더 번호**와 같습니다 (`2. 하니탑 > 5. 이로울한의원` → `05-*.zip`).
@@ -68,7 +69,7 @@ honeytop-handover/
 ```
 python src/build_site.py
 ```
-→ 맨 위 `index.html`이 새로 만들어집니다.
+→ 맨 위 `index.html`과 `img/` 폴더가 새로 만들어집니다. (사이트 파일은 모두 3.5MB 이하라 웹 업로드로 올라갑니다)
 업체 정보를 고쳤다면 `python src/build_md.py`도 실행해 `인수인계서.md`를 같이 갱신하세요.
 바뀐 파일을 깃허브에 올리면 끝.
 
@@ -102,7 +103,7 @@ python src/build_site.py
    python src/build_images.py 4 "D:\사랑인한의원.zip"
    python src/build_site.py
    ```
-3. 깃허브에 올릴 것: `index.html`, `src/imgdata.js`, `dl/04-*.zip`
+3. 깃허브에 올릴 것: `index.html`, `data/` 안의 바뀐 `img-*.js`, `dl/04-*.zip`
 
 - 폴더 이름이 사이트의 묶음 이름이 됩니다 (`교통사고/분할이미지` → **교통사고 › 분할이미지**).
 - 맨 위에 둔 파일은 이름에 `썸네일`이 있으면 썸네일, `긴이미지`가 있으면 긴이미지로 묶입니다.
@@ -120,7 +121,7 @@ python src/build_site.py
 3. 1~5분 뒤 사이트 새로고침 (**Actions** 탭의 초록 체크 = 반영 완료)
 
 - 폴더 안에 올릴 때는 저장소에서 그 폴더(`dl`, `src`)를 먼저 연 뒤 Upload files.
-- 웹 업로드 제한: **파일 하나 25MB, 한 번에 100개.** 그래서 `dl/` 묶음을 9MB 이하로 나눠 둠 (사진 한 장이 9MB보다 크면 그 한 장만 든 묶음이 됨). 웹 업로드가 실패하면 한 번에 2~3개씩 올리거나 GitHub Desktop을 쓰세요.
+- 웹 업로드는 큰 파일·많은 양에서 자주 실패합니다. 사이트 파일(index.html·img·data)은 작게 나눠 두었고, 그래서 `dl/` 묶음을 9MB 이하로 나눠 둠 (사진 한 장이 9MB보다 크면 그 한 장만 든 묶음이 됨). **`dl/` 원본 묶음은 GitHub Desktop으로 올리는 걸 권장합니다** (폴더째 한 번에, 용량 제한 없음).
 - 깃허브 Pages 사이트 전체 한도 1GB (현재 약 0.6GB).
 - 설정: Settings → Pages → Branch `main` / `(root)`.
 
@@ -129,6 +130,6 @@ python src/build_site.py
 ## 6. 주의
 
 - **이 저장소는 Public입니다.** `src/app.js`와 `index.html`에 공용 계정 아이디·비밀번호가 들어 있어 인터넷의 누구나 볼 수 있습니다. 비밀번호를 바꾸면 사이트도 같이 고치고, 가능하면 비밀번호는 사이트에서 빼고 따로 전달하는 걸 권장합니다.
-- `index.html`과 `src/imgdata.js`는 스크립트가 만드는 파일이라 직접 고치면 다음 빌드 때 덮어써집니다.
+- `index.html`, `img/`, `data/`는 스크립트가 만드는 파일이라 직접 고치면 다음 빌드 때 덮어써집니다.
 - '받기' 버튼은 `dl/`의 zip에서 해당 사진만 꺼내 받습니다. `dl/` 파일 이름을 바꾸거나 압축을 풀어서 올리면 안 됩니다.
 - 업체 정보의 원본은 구글 드라이브 **통합 관리시트 '하니탑' 탭**입니다. 시트가 바뀌면 `src/clinics.js`도 맞춰 주세요.
