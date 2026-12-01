@@ -1,6 +1,6 @@
 """src 데이터로 저장소 맨 위 인수인계서.md 를 다시 만든다.
 사용법 (저장소 맨 위 폴더에서):  python src/build_md.py
-업체 정보(clinics.js)나 이미지(imgdata.js)가 바뀌면 이것도 다시 실행하세요.
+업체 정보(clinics.js)나 이미지(data/img-N.js)가 바뀌면 이것도 다시 실행하세요.
 """
 import os, re, json
 S = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(S)
@@ -12,7 +12,10 @@ C = json.loads(js)
 app = rd('app.js')
 IMP = list(json.loads(re.search(r'const IMP=(\{.*?\})', app).group(1)))
 ASK = re.findall(r"'([^']+)'", re.search(r'const ASK=\[(.*?)\]', app).group(1))
-it = rd('imgdata.js'); IMG = json.loads(it[it.index('{'):it.rindex('}') + 1])
+import glob
+IMG = {}
+for p in glob.glob(os.path.join(ROOT, 'data', 'img-*.js')):
+    t = open(p, encoding='utf-8').read(); IMG.update(json.loads(t[t.index('||{},') + 5:t.rindex(')')]))
 
 num = lambda c: int(re.match(r'\d+', c['f']).group())
 C.sort(key=num)

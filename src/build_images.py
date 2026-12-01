@@ -5,7 +5,7 @@
   - 4 = 업체 번호 (src/clinics.js 의 f 값 앞 숫자, NAS 폴더 번호와 같음)
   - 폴더 구조가 그대로 사이트의 묶음 이름이 된다 (예: 교통사고/분할이미지 → '교통사고 › 분할이미지')
   - 맨 위에 둔 파일은 이름에 '썸네일'이 있으면 썸네일, '긴이미지'가 있으면 긴이미지로 묶인다
-결과: dl/NN-k.zip (9MB 이하로 나눈 원본 묶음) 와 src/imgdata.js 가 바뀐다.
+결과: dl/NN-k.zip (9MB 이하로 나눈 원본 묶음) 와 data/img-N.js 가 바뀐다.
 다음에 python src/build_site.py 로 index.html 을 다시 만들고, 바뀐 파일을 깃허브에 올린다.
 필요: pip install pillow
 """
@@ -15,6 +15,28 @@ Image.MAX_IMAGE_PIXELS = None
 S = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(S); DL = os.path.join(ROOT, 'dl')
 LIM = 9 * 1024 * 1024
 EXT = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
+
+DATA = os.path.join(ROOT, 'data')
+def load_data():
+    data = {}
+    for p in sorted(glob.glob(os.path.join(DATA, 'img-*.js')), key=lambda p: int(re.search(r'img-(\d+)', p).group(1))):
+        t = open(p, encoding='utf-8').read(); data.update(json.loads(t[t.index('||{},') + 5:t.rindex(')')]))
+    return data
+
+def save_data(data, lim=3_400_000):
+    """업체 이미지 데이터를 3.4MB 이하 파일 여러 개(data/img-N.js)로 나눠 저장 (웹 업로드 제한 대비)"""
+    os.makedirs(DATA, exist_ok=True)
+    for old in glob.glob(os.path.join(DATA, 'img-*.js')): os.remove(old)
+    order = sorted(data, key=lambda n: data[n]['k'])
+    chunks, cur, size = [], {}, 0
+    for n in order:
+        b = len(json.dumps(data[n], ensure_ascii=False).encode())
+        if cur and size + b > lim: chunks.append(cur); cur, size = {}, 0
+        cur[n] = data[n]; size += b
+    if cur: chunks.append(cur)
+    for i, c in enumerate(chunks, 1):
+        open(os.path.join(DATA, f'img-{i}.js'), 'w', encoding='utf-8').write(
+            'window.IMG=Object.assign(window.IMG||{},' + json.dumps(c, ensure_ascii=False, separators=(',', ':')) + ');\n')
 
 def clinic_name(k):
     for l in open(os.path.join(S, 'clinics.js'), encoding='utf-8'):
@@ -92,11 +114,10 @@ def main():
                 if x['z'] == pi: x['o'] = off[x['arc']]
     for g in gout:
         for x in g[1]: del x['arc']
-    p = os.path.join(S, 'imgdata.js'); txt = open(p, encoding='utf-8').read()
-    data = json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
+    data = load_data()
     data[nm] = {'k': k, 'parts': [{'u': 'dl/' + os.path.basename(x), 'mb': round(os.path.getsize(x) / 1048576)} for x in parts],
                 'zn': prefix, 'g': gout, 'cnt': sum(len(g[1]) for g in gout)}
-    open(p, 'w', encoding='utf-8').write('const IMG=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    save_data(data)
     print(f'{nm}: {data[nm]["cnt"]}장, 묶음 {len(parts)}개 →', ', '.join(os.path.basename(x) for x in parts))
     print('다음: python src/build_site.py')
 
