@@ -26,6 +26,7 @@ for c in C:
     no = num(c)
     rows.append(f"| {no} | {c['n']} | {c['r']} | {c['s']} | {c['a']} ~ {c['e']} | {c['m']}개월 | {c['c']}건 | {won(c.get('mon'))} |")
     ks = c.get('k') or []
+    if not ks and c.get('g'): ks = [w for _, grp in c['g'] for w in grp]
     if not ks and c.get('keywords'):
         kk = c['keywords']; ks = sum((g if isinstance(g, list) else g.get('k', []) for g in kk), []) if isinstance(kk, list) else []
     kw = ' · '.join(('★' + k if k in IMP else k) for k in ks)
