@@ -39,7 +39,7 @@ for c in C:
     d.append(f"- **키워드:** {kw}")
     if c['n'] in IMG:
         g = IMG[c['n']]
-        d.append(f"- **이미지 자료:** {g['cnt']}장 ({', '.join(x[0] for x in g['g'])}) → 사이트 업체 화면에서 받기 / 원본 묶음 `dl/{no:02d}-*.zip`")
+        d.append(f"- **이미지 자료:** {g['cnt']}장 ({', '.join(x[0] for x in g['g'])}) → 사이트 업체 화면에서 받기 / 원본 조각 `dl/{no:02d}-*.bin`")
     det.append('\n'.join(d))
 
 tot = sum(c.get('tot') or 0 for c in C); mon = sum(c.get('mon') or 0 for c in C)

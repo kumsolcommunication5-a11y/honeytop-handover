@@ -5,7 +5,8 @@
   - 4 = 업체 번호 (src/clinics.js 의 f 값 앞 숫자, NAS 폴더 번호와 같음)
   - 폴더 구조가 그대로 사이트의 묶음 이름이 된다 (예: 교통사고/분할이미지 → '교통사고 › 분할이미지')
   - 맨 위에 둔 파일은 이름에 '썸네일'이 있으면 썸네일, '긴이미지'가 있으면 긴이미지로 묶인다
-결과: dl/NN-k.zip (9MB 이하로 나눈 원본 묶음) 와 data/img-N.js 가 바뀐다.
+결과: dl/NN-001.bin … (업체 원본 zip 을 3.5MB 조각으로 나눈 것) 와 data/img-N.js 가 바뀐다.
+'전체 받기'를 누르면 사이트가 조각을 이어 붙여 zip 하나로 내려준다.
 다음에 python src/build_site.py 로 index.html 을 다시 만들고, 바뀐 파일을 깃허브에 올린다.
 필요: pip install pillow
 """
@@ -13,7 +14,7 @@ import sys, os, re, io, json, glob, struct, base64, zipfile
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 S = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(S); DL = os.path.join(ROOT, 'dl')
-LIM = 9 * 1024 * 1024
+PIECE = 3_500_000   # 조각 크기 (사이트 app.js 의 PIECE 와 같아야 함)
 EXT = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
 
 DATA = os.path.join(ROOT, 'data')
@@ -84,41 +85,39 @@ def main():
     groups = {}
     for rel, raw in files: groups.setdefault(label(rel), []).append((rel, raw))
     order = sorted(groups, key=lambda g: (0 if g.startswith('썸네일') else 1 if '썸네일' in g else 2, g))
-    os.makedirs(DL, exist_ok=True)
-    for old in glob.glob(os.path.join(DL, f'{k:02d}-*.zip')): os.remove(old)
-    prefix = f'{k:02d}.{nm}'; parts = []; cur = None; size = 0; gout = []
+    prefix = f'{k:02d}.{nm}'
+    # 1) 업체 이미지 전체를 압축 없는 zip 하나로 (메모리에서)
+    buf = io.BytesIO(); zf = zipfile.ZipFile(buf, 'w', zipfile.ZIP_STORED); gout = []
     for g in order:
         items = []
         for rel, raw in sorted(groups[g], key=lambda x: numkey(x[0])):
-            if cur is None or size + len(raw) > LIM:
-                if cur: cur.close()
-                parts.append(os.path.join(DL, f'{k:02d}-{len(parts)+1}.zip'))
-                cur = zipfile.ZipFile(parts[-1], 'w', zipfile.ZIP_STORED); size = 0
             arc = f'{prefix}/{rel}'
-            cur.writestr(zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0)), raw); size += len(raw)
+            zf.writestr(zipfile.ZipInfo(arc, date_time=(2026, 1, 1, 0, 0, 0)), raw)
             im = Image.open(io.BytesIO(raw)); w, h = im.size; im = im.convert('RGB'); lng = h > w * 2.2
             if lng: im = im.crop((0, 0, w, int(w * 1.6)))
             im.thumbnail((240, 384)); bio = io.BytesIO(); im.save(bio, 'JPEG', quality=62)
             b = os.path.basename(rel)
-            items.append({'p': 'data:image/jpeg;base64,' + base64.b64encode(bio.getvalue()).decode(), 'z': len(parts),
+            items.append({'p': 'data:image/jpeg;base64,' + base64.b64encode(bio.getvalue()).decode(),
                           'arc': arc, 'n': len(raw), 'd': f'{nm}_{b}', 't': os.path.splitext(b)[0], 's': f'{w}×{h}', 'long': lng})
         gout.append([g, items])
-    cur.close()
-    for pi, pp in enumerate(parts, 1):
-        zr = zipfile.ZipFile(pp); f = open(pp, 'rb'); off = {}
-        for inf in zr.infolist():
-            f.seek(inf.header_offset); hd = f.read(30); nl, el = struct.unpack('<HH', hd[26:30])
-            off[inf.filename] = inf.header_offset + 30 + nl + el
-        for g in gout:
-            for x in g[1]:
-                if x['z'] == pi: x['o'] = off[x['arc']]
+    zf.close(); blob = buf.getvalue()
+    # 2) 사진마다 zip 안에서의 위치(o) 기록 → 사이트가 그 부분만 꺼내 받음
+    zr = zipfile.ZipFile(io.BytesIO(blob)); off = {}
+    for inf in zr.infolist():
+        nl, el = struct.unpack('<HH', blob[inf.header_offset + 26:inf.header_offset + 30])
+        off[inf.filename] = inf.header_offset + 30 + nl + el
     for g in gout:
-        for x in g[1]: del x['arc']
+        for x in g[1]: x['o'] = off[x['arc']]; del x['arc']
+    # 3) 3.5MB 조각으로 나눠 저장: dl/NN-001.bin, NN-002.bin …
+    os.makedirs(DL, exist_ok=True)
+    for old in glob.glob(os.path.join(DL, f'{k:02d}-*')): os.remove(old)
+    np_ = (len(blob) + PIECE - 1) // PIECE
+    for i in range(np_):
+        open(os.path.join(DL, f'{k:02d}-{i+1:03d}.bin'), 'wb').write(blob[i * PIECE:(i + 1) * PIECE])
     data = load_data()
-    data[nm] = {'k': k, 'parts': [{'u': 'dl/' + os.path.basename(x), 'mb': round(os.path.getsize(x) / 1048576)} for x in parts],
-                'zn': prefix, 'g': gout, 'cnt': sum(len(g[1]) for g in gout)}
+    data[nm] = {'k': k, 'zn': prefix, 'size': len(blob), 'np': np_, 'g': gout, 'cnt': sum(len(g[1]) for g in gout)}
     save_data(data)
-    print(f'{nm}: {data[nm]["cnt"]}장, 묶음 {len(parts)}개 →', ', '.join(os.path.basename(x) for x in parts))
+    print(f'{nm}: {data[nm]["cnt"]}장, {round(len(blob)/1048576)}MB → 조각 {np_}개 (dl/{k:02d}-001.bin ~ {k:02d}-{np_:03d}.bin)')
     print('다음: python src/build_site.py')
 
 main()

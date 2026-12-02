@@ -28,21 +28,31 @@ $('sel').innerHTML=groups.map(g=>`<optgroup label="${g[1]}">`+g[2].map(o=>`<opti
 
 const order=groups.flatMap(g=>g[2]).map(o=>o.i);
 const tag=(w,o)=>`<span class="${o.must===w?'hl':IMP[w]?'imp1':''}">${IMP[w]?'★ ':''}${w}${o.must===w?' (매우 중요·필수)':''}</span>`;
-const fileOf=x=>x.d.replace(/\.(png|jpe?g|webp|gif)$/i,'')+'';
-const getImg=async x=>{const d=IMG[x.nm],u=d.parts[x.z-1].u;
- let r=await fetch(u,{headers:{Range:`bytes=${x.o}-${x.o+x.n-1}`}});if(!r.ok)throw 0;
- let buf=await r.arrayBuffer();if(r.status!==206)buf=buf.slice(x.o,x.o+x.n);
- const ext=x.d.split('.').pop().toLowerCase();return new Blob([buf],{type:ext==='png'?'image/png':'image/jpeg'})};
+const PIECE=3500000;
+const pcache=new Map();
+const pieceUrl=(d,i)=>`dl/${String(d.k).padStart(2,'0')}-${String(i).padStart(3,'0')}.bin`;
+const getPiece=(d,i)=>{const u=pieceUrl(d,i);if(!pcache.has(u))pcache.set(u,fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{pcache.delete(u);throw e}));return pcache.get(u)};
+const getBytes=async(d,o,n)=>{const a=Math.floor(o/PIECE)+1,b=Math.floor((o+n-1)/PIECE)+1,out=new Uint8Array(n);let w=0;
+ for(let i=a;i<=b;i++){const buf=new Uint8Array(await getPiece(d,i)),s=(i-1)*PIECE,f=Math.max(o,s)-s,t=Math.min(o+n,s+buf.length)-s;out.set(buf.subarray(f,t),w);w+=t-f}
+ return out};
+const getImg=async x=>{const d=IMG[x.nm];const ext=x.d.split('.').pop().toLowerCase();
+ return new Blob([await getBytes(d,x.o,x.n)],{type:ext==='png'?'image/png':'image/jpeg'})};
+const saveBlob=(bl,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};
 const IX=[];
 const imgHtml=o=>{const d=IMG[o.n];if(!d)return '';
- const all=d.parts.length===1?`<a class="btn dlall" href="${d.parts[0].u}" download="${d.zn}_이미지.zip">⬇ 전체 한번에 받기 (zip · ${d.parts[0].mb}MB)</a>`:`<div class="dlparts"><b>⬇ 전체 받기</b> ${d.parts.map((p,j)=>`<a class="btn dlall" href="${p.u}" download="${d.zn}_이미지_${j+1}of${d.parts.length}.zip">${j+1}/${d.parts.length} · ${p.mb}MB</a>`).join('')}<small>용량이 커서 ${d.parts.length}개로 나눴어요. 모두 받아 압축을 풀면 한 폴더로 모여요.</small></div>`;
+ const all=`<button type="button" class="btn dlall" data-nm="${o.n}">⬇ 전체 한번에 받기 (zip · ${Math.max(1,Math.round(d.size/1048576))}MB)</button>`;
  return `<section class="imgbox"><div class="ihead"><div><b>이미지 자료 <small>${d.cnt}장</small></b><span>글에 넣는 이미지예요. 사진을 누르면 크게 보이고, ‘받기’로 원본을 내려받아요.</span></div>${all}</div>
  ${d.g.map(g=>`<div class="igrp"><h4>${g[0]} <small>${g[1].length}장</small></h4><div class="igrid">${g[1].map(x=>{x.nm=o.n;const id=IX.push(x)-1;return `<figure class="icard${x.long?' long':''}"><img class="zshot" loading="lazy" src="${x.p}" data-x="${id}" alt="${o.n} ${x.t}"><figcaption><span>${x.t}<small>${x.s}</small></span><button type="button" class="dl1" data-x="${id}">받기</button></figcaption></figure>`}).join('')}</div></div>`).join('')}
  </section>`};
 document.addEventListener('click',async ev=>{
+ const all=ev.target.closest('button.dlall');
+ if(all){const d=IMG[all.dataset.nm];if(all.disabled)return;const t=all.textContent;all.disabled=true;
+  try{const parts=[];for(let i=1;i<=d.np;i++){all.textContent=`받는 중… ${i}/${d.np}`;const r=await fetch(pieceUrl(d,i));if(!r.ok)throw 0;parts.push(await r.arrayBuffer())}
+   saveBlob(new Blob(parts,{type:'application/zip'}),d.zn+'_이미지.zip');all.textContent='완료'}catch(e){all.textContent='실패 — 잠시 후 다시'}
+  setTimeout(()=>{all.textContent=t;all.disabled=false},2500);return}
  const b=ev.target.closest('button.dl1');
  if(b){const x=IX[+b.dataset.x];const t=b.textContent;b.textContent='받는 중…';b.disabled=true;
-  try{const bl=await getImg(x);const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=x.d;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);b.textContent='완료'}catch(e){b.textContent='실패'}
+  try{saveBlob(await getImg(x),x.d);b.textContent='완료'}catch(e){b.textContent='실패'}
   setTimeout(()=>{b.textContent=t;b.disabled=false},1800);return}
  const z=ev.target.closest('img.zshot');
  if(z){const x=IX[+z.dataset.x];const li=lb.querySelector('img');lb.classList.toggle('tall',x.long);li.src=x.p;lb.hidden=false;lb.scrollTop=0;
