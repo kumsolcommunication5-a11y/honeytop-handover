@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id);
 let cur=urgent.length?urgent[0].i:1;
 
 const kwc=C.reduce((s,o)=>s+kw(o).length,0);
-$('figs').innerHTML=[['19곳','담당 업체',''],[urgent.length+'곳','연장 확인 필요','hot']].map(f=>`<div class="${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+$('figs').innerHTML=[['19곳','담당 업체',''],[urgent.length+'곳','종료 임박','hot']].map(f=>`<div class="${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
 
 $('urgT').textContent=`지금 급한 일: 계약 연장 확인 ${urgent.length}곳`;
 $('urgS').textContent='45일 안에 끝나거나 이미 끝난 업체입니다. 급한 순서대로 업체에 연장 여부를 물어보세요. 누르면 업체 정보로 갑니다.';
@@ -22,7 +22,7 @@ const IMP={"부산암요양병원":2,"시흥한의원":1,"홍대한의원":1,"�
 const impOwner=w=>C.find(o=>kw(o).includes(w));
 $('imp').innerHTML=Object.keys(IMP).map(w=>{const o=impOwner(w);return `<a href="#clinics" data-go="${o.i}" class="${IMP[w]===2?'top':''}"><b>${IMP[w]===2?'★★ ':'★ '}${w}</b><span>${o.n}${IMP[w]===2?' · 매우 중요, 무조건 노출':''}</span></a>`}).join('');
 const ASK=['사랑인한의원','익산수한의원','365탄탄한의원'];
-const groups=[['red','연장 확인 필요',urgent],['','진행 중',C.filter(o=>!o.st)]];
+const groups=[['red','종료 임박',urgent],['','진행 중',C.filter(o=>!o.st)]];
 $('list').innerHTML=groups.map(g=>`<div class="gh ${g[0]}">${g[1]} ${g[2].length}곳</div>`+g[2].map(o=>`<button type="button" role="option" data-i="${o.i}"><span>${o.n}</span><span>${ASK.includes(o.n)?'<span class="bd ask">직접 문의</span> ':''}<span class="bd ${o.st}">${dtxt(o)}</span></span></button>`).join('')).join('');
 $('sel').innerHTML=groups.map(g=>`<optgroup label="${g[1]}">`+g[2].map(o=>`<option value="${o.i}">${o.n} (${dtxt(o)})</option>`).join('')+'</optgroup>').join('');
 
@@ -68,7 +68,7 @@ const show=i=>{
   ${ASK.includes(o.n)?'<p class="alert ask">키워드는 매번 직접 물어봐야 합니다. 아래 키워드는 참고용이에요.</p>':''}${o.st?`<p class="alert warn">${o.left<0?'종료일이 지났습니다. 연장 여부를 바로 확인하세요.':'계약이 곧 끝납니다. 업체에 연장 여부를 확인하세요.'}</p>`:''}
   <div class="kpis"><div><b>${o.c}건</b><span>계약 건수</span></div><div><b>${o.m}개월</b><span>계약 기간</span></div><div><b>${man(o.mon)}</b><span>월광고비</span></div></div>
   <div class="prog"><div class="lab"><span>${o.a} 시작</span><span><b>${o.prog}%</b> 지남</span><span>${o.e} 종료</span></div><div class="pbar"><i style="width:${o.prog}%"></i></div></div>
-  <dl class="facts"><dt>총광고비</dt><dd>${o.tot==null?'시트에 없음':won(o.tot)+'원'}</dd><dt>영업자</dt><dd>${o.s}</dd><dt>관리 시트</dt><dd>드라이브 › 하니탑 › <b>${parseInt(o.f)}.${o.n==='원주모아한의원'?'모아한의원':o.n}</b></dd><dt>사진 폴더</dt><dd>2. 하니탑 › <b>${o.f}</b></dd>${o.n==='숨쉬는한의원'?'<dt>목표</dt><dd>통합검색 7위 이내 (지식인·홈페이지 링크 제외)</dd>':''}${o.note?`<dt>확인 필요</dt><dd style="color:var(--red)">${o.note}</dd>`:''}</dl>
+  <dl class="facts"><dt>총광고비</dt><dd>${o.tot==null?'시트에 없음':won(o.tot)+'원'}</dd><dt>영업자</dt><dd>${o.s}</dd><dt>관리 시트</dt><dd>드라이브 › 하니탑 › <b>${parseInt(o.f)}.${o.n==='원주모아한의원'?'모아한의원':o.n}</b></dd><dt>사진 폴더</dt><dd>2. 하니탑 › <b>${o.f}</b></dd>${o.n==='숨쉬는한의원'?'<dt>목표</dt><dd>통합검색 7위 이내 (지식인·홈페이지 링크 제외)</dd>':''}</dl>
   <div class="thumbbox">${IMG[o.n]?`<img src="${IMG[o.n].g[0][1][0].p}" alt="${o.n} 대표 이미지" style="max-width:240px">`:`<img src="thumbs/${o.i}.png" alt="${o.n} 대표 썸네일" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'slot',innerHTML:'<span class=\\'code\\'>캡처 T-${o.i}</span><b>${o.n} 대표 썸네일</b><span>검색 결과에서 우리 글을 알아보는 기준 이미지</span>'}))">`}</div>
   <div class="kwbox"><div class="lab"><b>발행 키워드</b>${list.length?'<button type="button" class="btn" id="cp">키워드 전체 복사</button>':''}</div>${kwHtml}</div>
   ${imgHtml(o)}
@@ -84,7 +84,7 @@ $('sel').addEventListener('change',()=>show(+$('sel').value));
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-go]');if(a)show(+a.dataset.go)});
 show(cur);
 
-$('tbl').innerHTML=C.map(o=>`<tr><td class="n">${o.i}</td><td>${o.n}</td><td>${o.r}</td><td>${o.t}</td><td>${o.s}</td><td class="d">${o.a}</td><td class="d">${o.e}</td><td class="n">${o.m}</td><td class="n">${o.c}</td><td class="n">${won(o.tot)}</td><td class="n">${won(o.mon)}</td><td class="n">${kw(o).length?kw(o).length+'개':'입력 필요'}</td><td class="note">${o.note||''}</td></tr>`).join('');
+$('tbl').innerHTML=C.map(o=>`<tr><td class="n">${o.i}</td><td>${o.n}</td><td>${o.r}</td><td>${o.t}</td><td>${o.s}</td><td class="d">${o.a}</td><td class="d">${o.e}</td><td class="n">${o.m}</td><td class="n">${o.c}</td><td class="n">${won(o.tot)}</td><td class="n">${won(o.mon)}</td><td class="n">${kw(o).length?kw(o).length+'개':'입력 필요'}</td></tr>`).join('');
 $('folders').innerHTML=[...C].sort((x,y)=>parseInt(x.f)-parseInt(y.f)).map(o=>`<tr><td>${o.f}</td><td>${o.n}</td></tr>`).join('');
 
 const views=['start','howto','clinics','supplies'];

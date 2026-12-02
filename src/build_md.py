@@ -36,7 +36,6 @@ for c in C:
          f"- **NAS 폴더:** `2. 하니탑 › {c['f']}`  /  **드라이브 시트:** `하니탑 › {no}.{c['n']}`"]
     if c['n'] in ASK: d.append("- ⚠️ **키워드는 작업 전에 매번 직접 물어보기** (아래는 참고용)")
     if c.get('must'): d.append(f"- 🔴 **무조건 노출:** {c['must']}")
-    if c.get('note'): d.append(f"- 확인 필요: {c['note']}")
     d.append(f"- **키워드:** {kw}")
     if c['n'] in IMG:
         g = IMG[c['n']]
