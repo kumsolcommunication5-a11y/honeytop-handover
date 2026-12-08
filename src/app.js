@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id);
 let cur=urgent.length?urgent[0].i:1;
 
 const kwc=C.reduce((s,o)=>s+kw(o).length,0);
-$('figs').innerHTML=[['19곳','담당 업체',''],[urgent.length+'곳','종료 임박','hot']].map(f=>`<div class="${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+$('figs').innerHTML=[[C.length+'곳','담당 업체',''],[urgent.length+'곳','종료 임박','hot']].map(f=>`<div class="${f[2]}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
 
 $('urgT').textContent=`지금 급한 일: 계약 연장 확인 ${urgent.length}곳`;
 $('urgS').textContent='45일 안에 끝나거나 이미 끝난 업체입니다. 급한 순서대로 업체에 연장 여부를 물어보세요. 누르면 업체 정보로 갑니다.';
@@ -66,12 +66,12 @@ const show=i=>{
   <div class="dhead"><div><div class="no">No.${o.i} · ${o.r} · ${o.t}</div><h2>${o.n}</h2></div><span class="bigbadge ${o.st}">${o.left<0?'계약 종료됨':o.left===0?'오늘 종료':'종료까지 D-'+o.left}</span></div>
   ${o.must?`<p class="alert red">‘${o.must}’ 키워드는 무조건 노출되어야 합니다</p>`:''}
   ${ASK.includes(o.n)?'<p class="alert ask">키워드는 매번 직접 물어봐야 합니다. 아래 키워드는 참고용이에요.</p>':''}${o.st?`<p class="alert warn">${o.left<0?'종료일이 지났습니다. 연장 여부를 바로 확인하세요.':'계약이 곧 끝납니다. 업체에 연장 여부를 확인하세요.'}</p>`:''}
+  ${(o.memo||[]).map(m=>`<p class="alert info">${m}</p>`).join('')}
   <div class="kpis"><div><b>${o.c}건</b><span>계약 건수</span></div><div><b>${o.m}개월</b><span>계약 기간</span></div><div><b>${man(o.mon)}</b><span>월광고비</span></div></div>
   <div class="prog"><div class="lab"><span>${o.a} 시작</span><span><b>${o.prog}%</b> 지남</span><span>${o.e} 종료</span></div><div class="pbar"><i style="width:${o.prog}%"></i></div></div>
-  <dl class="facts"><dt>총광고비</dt><dd>${o.tot==null?'시트에 없음':won(o.tot)+'원'}</dd><dt>영업자</dt><dd>${o.s}</dd><dt>관리 시트</dt><dd>드라이브 › 하니탑 › <b>${parseInt(o.f)}.${o.n==='원주모아한의원'?'모아한의원':o.n}</b></dd><dt>사진 폴더</dt><dd>2. 하니탑 › <b>${o.f}</b></dd>${o.n==='숨쉬는한의원'?'<dt>목표</dt><dd>통합검색 7위 이내 (지식인·홈페이지 링크 제외)</dd>':''}</dl>
-  <div class="thumbbox">${IMG[o.n]?`<img src="${IMG[o.n].g[0][1][0].p}" alt="${o.n} 대표 이미지" style="max-width:240px">`:`<img src="thumbs/${o.i}.png" alt="${o.n} 대표 썸네일" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'slot',innerHTML:'<span class=\\'code\\'>캡처 T-${o.i}</span><b>${o.n} 대표 썸네일</b><span>검색 결과에서 우리 글을 알아보는 기준 이미지</span>'}))">`}</div>
+  <dl class="facts"><dt>총광고비</dt><dd>${o.tot==null?'시트에 없음':won(o.tot)+'원'}</dd><dt>영업자</dt><dd>${o.s}</dd><dt>관리 시트</dt><dd>드라이브 › 하니탑 › <b>${parseInt(o.f)}.${o.n==='원주모아한의원'?'모아한의원':o.n}</b></dd>${o.acct?`<dt>업체 계정</dt><dd>아이디 <b>${o.acct.id}</b> · 비밀번호 <b>${o.acct.pw}</b></dd>`:''}<dt>사진 폴더</dt><dd>2. 하니탑 › <b>${o.p||o.f}</b></dd>${o.n==='숨쉬는한의원'?'<dt>목표</dt><dd>통합검색 7위 이내 (지식인·홈페이지 링크 제외)</dd>':''}</dl>
   <div class="kwbox"><div class="lab"><b>발행 키워드</b>${list.length?'<button type="button" class="btn" id="cp">키워드 전체 복사</button>':''}</div>${kwHtml}</div>
-  ${imgHtml(o)}
+  ${o.guide?`<div class="guide">${o.guide}</div>`:''}
   <div class="nav2">${prev?`<button type="button" class="btn" data-i="${prev}">← ${C[prev-1].n}</button>`:'<span></span>'}${next?`<button type="button" class="btn" data-i="${next}">${C[next-1].n} →</button>`:'<span></span>'}</div>
  </article>`;
  for(const b of $('list').querySelectorAll('button'))b.setAttribute('aria-selected',String(+b.dataset.i===i));

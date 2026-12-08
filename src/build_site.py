@@ -20,7 +20,7 @@ for p in glob.glob(os.path.join(S, 'images', '*.png')):
     shutil.copy(p, os.path.join(ROOT, 'img', os.path.basename(p)))
 
 # 3) index.html
-tags = ''.join(f'<script src="data/{os.path.basename(p)}"></script>\n' for p in chunks)
+tags = ''  # 이미지 자료는 사이트에서 뺐음 (data/ 는 불러오지 않음)
 html = (rd('head.html') + '\n' + rd('body.html') + '\n' + tags + '<script>\n{\nconst IMG=window.IMG||{};\n'
         + rd('clinics.js') + '\n' + rd('app.js') + '\n}\n</script>\n</body>\n</html>\n')
 html = re.sub(r'((?:src|href)=")([\w\-]+\.png)(")', r'\1img/\2\3', html)
